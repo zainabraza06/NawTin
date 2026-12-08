@@ -165,3 +165,51 @@ s = buf(0.8)
 add(s, tone(392.0, 0.5, decay=5.5, harmonics=SOFT), 0.0, 0.7)
 add(s, tone(392.0, 0.5, decay=5.5, harmonics=SOFT), 0.22, 0.6)
 save('draw.wav', s)
+
+
+# background music: a calm 16-bar loop (soft pad, bass and plucked melody).
+# Notes that ring past the end wrap round to the start, so the loop is seamless.
+def hz(midi):
+    return 440.0 * 2 ** ((midi - 69) / 12)
+
+
+def pad(freq, dur, fade=0.6):
+    n = int(RATE * dur)
+    out = []
+    for i in range(n):
+        t = i / RATE
+        env = min(1.0, t / fade, (dur - t) / fade)
+        w = 2 * math.pi * freq * t
+        out.append(env * (math.sin(w) + 0.5 * math.sin(w * 1.004) + 0.15 * math.sin(w * 2)))
+    return out
+
+
+def wrap(dst, src, at, gain):
+    start = int(at * RATE)
+    for i, v in enumerate(src):
+        dst[(start + i) % len(dst)] += v * gain
+
+
+BEAT = 60 / 76
+BAR = BEAT * 4
+CHORDS = ((57, 60, 64), (53, 57, 60), (48, 52, 55), (55, 59, 62))  # Am F C G
+# one entry per bar: (beat, midi note), A minor pentatonic
+MELODY = (
+    ((0, 76), (1.5, 72), (3, 74)), ((0, 72), (2, 69)), ((0, 67), (1, 72), (2.5, 76)), ((0, 74), (2, 71)),
+    ((0, 81), (1.5, 76), (3, 79)), ((0, 77), (2, 72)), ((0, 76), (1, 79), (2.5, 72)), ((0, 74), (3, 67)),
+)
+song = buf(BAR * 16)
+for bar in range(16):
+    t0 = bar * BAR
+    chord = CHORDS[bar % 4]
+    for note in chord:
+        wrap(song, pad(hz(note), BAR + 0.6), t0, 0.11)
+    wrap(song, tone(hz(chord[0] - 12), BAR, decay=1.4, attack=0.03), t0, 0.28)
+    for i, step in enumerate((0, 1, 2, 1)):  # gentle broken chord
+        wrap(song, tone(hz(chord[step] + 12), 0.9, decay=5.0, attack=0.01, harmonics=SOFT),
+             t0 + i * BEAT + BEAT / 2, 0.07)
+    if bar >= 4:  # the melody enters after a short intro
+        for beat, note in MELODY[bar % 8]:
+            wrap(song, tone(hz(note), 1.8, decay=2.6, attack=0.012, harmonics=BELL),
+                 t0 + beat * BEAT, 0.2)
+save('music.wav', song, peak=0.6)

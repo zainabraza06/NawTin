@@ -39,6 +39,7 @@ Future<void> main() async {
     statusBarIconBrightness: Brightness.light,
   ));
   final prefs = await SharedPreferences.getInstance();
+  await AudioSoundService.configure();
   final audio = AudioSoundService(voices: await loadVoiceAssets());
   runApp(ProviderScope(
     overrides: [
@@ -65,6 +66,7 @@ class _NawTinAppState extends ConsumerState<NawTinApp> with WidgetsBindingObserv
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    ref.read(soundServiceProvider); // starts the background music
   }
 
   @override
@@ -78,6 +80,7 @@ class _NawTinAppState extends ConsumerState<NawTinApp> with WidgetsBindingObserv
   /// forwarded once online play has been used, so offline play never touches it.
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    ref.read(soundServiceProvider).setForeground(state == AppLifecycleState.resumed);
     if (ref.exists(onlineServiceProvider)) {
       ref.read(onlineControllerProvider.notifier).onLifecycle(state);
     }

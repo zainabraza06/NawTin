@@ -11,13 +11,16 @@ import 'prefs_store.dart';
 class AppSettings {
   const AppSettings({
     this.soundOn = true,
+    this.musicOn = true,
     this.hapticsOn = true,
     this.language = 'en',
     this.lowPower = false,
     this.reduceMotion = false,
   });
 
+  /// Master switch: off silences effects, voices and music.
   final bool soundOn;
+  final bool musicOn;
   final bool hapticsOn;
 
   /// ISO code. Only English ships now; voice lines for other languages slot in
@@ -30,6 +33,7 @@ class AppSettings {
 
   AppSettings copyWith({
     bool? soundOn,
+    bool? musicOn,
     bool? hapticsOn,
     String? language,
     bool? lowPower,
@@ -37,6 +41,7 @@ class AppSettings {
   }) =>
       AppSettings(
         soundOn: soundOn ?? this.soundOn,
+        musicOn: musicOn ?? this.musicOn,
         hapticsOn: hapticsOn ?? this.hapticsOn,
         language: language ?? this.language,
         lowPower: lowPower ?? this.lowPower,
@@ -45,6 +50,7 @@ class AppSettings {
 
   Map<String, Object> toJson() => {
         'soundOn': soundOn,
+        'musicOn': musicOn,
         'hapticsOn': hapticsOn,
         'language': language,
         'lowPower': lowPower,
@@ -57,6 +63,7 @@ class AppSettings {
     bool b(String k, bool d) => j[k] is bool ? j[k] as bool : d;
     return AppSettings(
       soundOn: b('soundOn', true),
+      musicOn: b('musicOn', true),
       hapticsOn: b('hapticsOn', true),
       language: j['language'] is String ? j['language'] as String : 'en',
       lowPower: b('lowPower', false),
@@ -91,6 +98,7 @@ class SettingsController extends Notifier<AppSettings> {
   }
 
   void setSound(bool v) => _set(state.copyWith(soundOn: v));
+  void setMusic(bool v) => _set(state.copyWith(musicOn: v));
   void setHaptics(bool v) => _set(state.copyWith(hapticsOn: v));
   void setLanguage(String code) => _set(state.copyWith(language: code));
   void setLowPower(bool v) => _set(state.copyWith(lowPower: v));

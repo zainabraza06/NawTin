@@ -47,6 +47,44 @@ void main() {
     });
   });
 
+  group('music', () {
+    test('plays only when sound and music are on and the app is in front', () {
+      final rec = RecordingSoundService();
+      final c = ProviderContainer(overrides: [
+        soundServiceProvider.overrideWith((ref) {
+          bindSoundSettings(ref, rec);
+          return rec;
+        }),
+      ]);
+      addTearDown(c.dispose);
+      final sound = c.read(soundServiceProvider);
+      final settings = c.read(settingsProvider.notifier);
+      expect(sound.wantsMusic, isTrue);
+
+      settings.setMusic(false);
+      expect(sound.wantsMusic, isFalse);
+      expect(sound.enabled, isTrue, reason: 'effects stay on');
+
+      settings.setMusic(true);
+      settings.setSound(false);
+      expect(sound.wantsMusic, isFalse, reason: 'mute silences music too');
+
+      settings.setSound(true);
+      sound.setForeground(false);
+      expect(sound.wantsMusic, isFalse);
+      sound.setForeground(true);
+      expect(sound.wantsMusic, isTrue);
+    });
+
+    test('the music file ships with the app', () {
+      expect(File('assets/audio/music.wav').lengthSync(), greaterThan(500000));
+    });
+
+    test('the music setting is saved', () {
+      expect(AppSettings.fromJson(const AppSettings(musicOn: false).toJson()).musicOn, isFalse);
+    });
+  });
+
   group('mute', () {
     test('the sound setting switches the service on and off', () {
       final rec = RecordingSoundService();

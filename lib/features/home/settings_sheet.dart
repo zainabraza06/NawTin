@@ -45,9 +45,15 @@ class _SettingsSheet extends ConsumerWidget {
                 SizedBox(height: tk.space2),
                 _Toggle(
                   title: 'Sound',
-                  subtitle: 'Effects and call voices',
+                  subtitle: 'Effects, voices and music',
                   value: s.soundOn,
                   onChanged: c.setSound,
+                ),
+                _Toggle(
+                  title: 'Music',
+                  subtitle: 'Calm background music',
+                  value: s.musicOn,
+                  onChanged: c.setMusic,
                 ),
                 _Toggle(
                   title: 'Vibration',

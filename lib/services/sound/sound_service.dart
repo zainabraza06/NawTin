@@ -32,6 +32,22 @@ abstract class SoundService {
   /// Language whose voice lines may play on top of the effects.
   String language = 'en';
 
+  /// The music switch (the master switch above also silences music).
+  bool musicOn = true;
+
+  /// False while the app is in the background (or covered by a full-screen ad).
+  bool foreground = true;
+
+  bool get wantsMusic => enabled && musicOn && foreground;
+
+  void setForeground(bool value) {
+    foreground = value;
+    syncMusic();
+  }
+
+  /// Starts or pauses the background music to match [wantsMusic].
+  void syncMusic() {}
+
   Future<void> play(Sfx sfx);
   void dispose() {}
 }
@@ -59,13 +75,15 @@ final soundServiceProvider = Provider<SoundService>((ref) {
   return s;
 });
 
-/// Keeps a service in step with the mute switch and language setting.
+/// Keeps a service in step with the sound, music and language settings.
 void bindSoundSettings(Ref ref, SoundService s) => _bindSettings(ref, s);
 
 void _bindSettings(Ref ref, SoundService s) {
   ref.listen<AppSettings>(settingsProvider, (_, n) {
     s.enabled = n.soundOn;
     s.language = n.language;
+    s.musicOn = n.musicOn;
+    s.syncMusic();
   }, fireImmediately: true);
 }
 
