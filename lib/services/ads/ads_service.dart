@@ -1,8 +1,8 @@
 /// How many rewarded ads each assist costs.
 abstract final class AdCosts {
   static const int hintWarning = 1;
-  static const int hintBestMove = 2;
-  static const int rewind = 3;
+  static const int hintBestMove = 1;
+  static const int rewind = 1;
 }
 
 /// Outcome of showing a single rewarded ad.

@@ -7,7 +7,7 @@ import '../../widgets/naw_button.dart';
 
 enum _Phase { idle, watching, failed, done }
 
-/// Bottom sheet that gates an assist behind [ads] rewarded ads: "Watch 2 ads to
+/// Bottom sheet that gates an assist behind [ads] rewarded ads: "Watch 1 ad to
 /// see the best move?" with progress dots (ad 1 of 2) and Watch / Cancel.
 /// Resolves true only when every ad was watched to the end.
 Future<bool> showAdGate(
@@ -106,14 +106,18 @@ class _AdGateSheetState extends State<_AdGateSheet> {
                 const SizedBox(height: 8),
                 Text(widget.body, style: tk.body(NawTinTokens.scaleS - 1)),
                 SizedBox(height: tk.space2),
-                _Dots(total: widget.ads, done: _done, current: watching ? _current : 0),
-                const SizedBox(height: 10),
+                if (widget.ads > 1) ...[
+                  _Dots(total: widget.ads, done: _done, current: watching ? _current : 0),
+                  const SizedBox(height: 10),
+                ],
                 AnimatedSwitcher(
                   duration: tk.medium,
                   child: Text(
                     switch (_phase) {
-                      _Phase.idle => 'Ad 0 of ${widget.ads}',
-                      _Phase.watching => 'Ad $_current of ${widget.ads} is playing. Watch it to the end.',
+                      _Phase.idle => widget.ads == 1 ? 'One short ad.' : 'Ad 0 of ${widget.ads}',
+                      _Phase.watching => widget.ads == 1
+                          ? 'The ad is playing. Watch it to the end.'
+                          : 'Ad $_current of ${widget.ads} is playing. Watch it to the end.',
                       _Phase.failed => _error ?? AdsService.noAdMessage,
                       _Phase.done => 'Unlocked!',
                     },
@@ -217,7 +221,7 @@ Future<int?> showHintChooser(BuildContext context) {
                 SizedBox(height: tk.space1),
                 NawButton(
                   label: 'Best move',
-                  caption: '2 ads - warning plus the move, highlighted',
+                  caption: '1 ad - warning plus the move, highlighted',
                   icon: Icons.tips_and_updates_rounded,
                   onPressed: () => Navigator.of(ctx).pop(2),
                 ),

@@ -25,8 +25,8 @@ void main() {
 
   test('costs match the design: hint 1, best move 2, rewind 3', () {
     expect(AdCosts.hintWarning, 1);
-    expect(AdCosts.hintBestMove, 2);
-    expect(AdCosts.rewind, 3);
+    expect(AdCosts.hintBestMove, 1);
+    expect(AdCosts.rewind, 1);
   });
 
   test('a chain grants the reward only after every ad finished', () async {

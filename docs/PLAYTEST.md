@@ -48,8 +48,7 @@ over their shoulder (or screen-record) and take notes; do not help.
       and you lose")?
 - [ ] Do they find Hint and Rewind? Do they understand the ad cost *before*
       tapping?
-- [ ] Is **3 ads for a rewind** acceptable, too much, or too little? Is **1 ad /
-      2 ads** for a hint fair?
+- [ ] Is **1 ad** each for a hint and a rewind fair, too much, or too little?
 - [ ] Did any ad fail to load or feel broken?
 
 **Feel**

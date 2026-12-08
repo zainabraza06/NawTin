@@ -569,7 +569,7 @@ class GameController extends Notifier<GameUiState> {
     );
   }
 
-  /// Hint 2 (after 2 ads): the warning plus the best move, from the Hard
+  /// Hint 2 (after 1 ad): the warning plus the best move, from the Hard
   /// search, highlighted on the board.
   Future<void> applyBestMoveHint() async {
     final human = _humanSeat;
@@ -601,7 +601,7 @@ class GameController extends Notifier<GameUiState> {
     _syncClock();
   }
 
-  /// Rewind (after 3 ads): back two turns, with captured tokens, protection,
+  /// Rewind (after 1 ad): back two turns, with captured tokens, protection,
   /// stats and the full countdown restored.
   bool rewind() {
     final s = state;

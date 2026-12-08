@@ -201,7 +201,7 @@ class _GameScreenState extends ConsumerState<GameScreen>
     final best = level == 2;
     final granted = await showAdGate(
       context,
-      title: best ? 'Watch 2 ads to see the best move?' : 'Watch 1 ad to see a warning?',
+      title: best ? 'Watch 1 ad to see the best move?' : 'Watch 1 ad to see a warning?',
       body: best
           ? 'You get a warning about the position and the best move, highlighted on the board.'
           : 'You get a warning about what your opponent is up to. It will not show the move.',
@@ -218,7 +218,7 @@ class _GameScreenState extends ConsumerState<GameScreen>
     final ctl = ref.read(gameControllerProvider.notifier);
     final granted = await showAdGate(
       context,
-      title: 'Watch 3 ads to rewind?',
+      title: 'Watch 1 ad to rewind?',
       body: 'Undo your last move and the reply. Captured tokens come back and your clock restarts.',
       ads: AdCosts.rewind,
       icon: Icons.replay_rounded,

@@ -11,8 +11,8 @@ class ActionDock extends StatelessWidget {
     required this.phutasReady,
     required this.onPhutas,
     this.showAssist = false,
-    this.hintBadge = '1-2 ads',
-    this.rewindBadge = '3 ads',
+    this.hintBadge = '1 ad',
+    this.rewindBadge = '1 ad',
     this.onHint,
     this.onRewind,
   });

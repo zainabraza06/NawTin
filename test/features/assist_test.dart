@@ -268,13 +268,13 @@ void main() {
     expect(find.text('Need a hand?'), findsOneWidget);
     await t.tap(find.text('Best move'));
     await sheet(t);
-    expect(find.text('Watch 2 ads to see the best move?'), findsOneWidget);
-    expect(find.text('Ad 0 of 2'), findsOneWidget);
+    expect(find.text('Watch 1 ad to see the best move?'), findsOneWidget);
+    expect(find.text('One short ad.'), findsOneWidget);
 
-    await t.tap(find.text('Watch 2 ads'));
-    await t.pump(const Duration(milliseconds: 100));
+    await t.tap(find.text('Watch 1 ad'));
+    await t.pump(const Duration(milliseconds: 5)); // the fake ad lasts 20 ms
     expect(find.textContaining('is playing'), findsOneWidget);
-    // let both ads and the Hard search finish
+    // let the ad and the Hard search finish
     for (var i = 0; i < 30; i++) {
       await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
       await t.pump(const Duration(milliseconds: 100));
