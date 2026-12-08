@@ -1,0 +1,25 @@
+# Naw Tin server behind Caddy, which gets and renews the HTTPS certificate.
+# Run from this folder:  SITE_ADDRESS=your.domain docker compose up -d --build
+services:
+  server:
+    build:
+      context: ../..
+      dockerfile: server/Dockerfile
+    environment:
+      FIREBASE_PROJECT_ID: nawtin-41c14
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:?set SITE_ADDRESS to your domain}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+    restart: unless-stopped
+
+volumes:
+  caddy_data:

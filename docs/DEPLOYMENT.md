@@ -116,6 +116,9 @@ the rule afterwards.
 
 ## Phase 4: deploy the server
 
+**On an Oracle Cloud VM** follow [../deploy/oracle/README.md](../deploy/oracle/README.md)
+and skip the Cloud Run steps below (and the Blaze billing item in Phase 1).
+
 Follow [deploy_cloud_run.md](deploy_cloud_run.md). In short:
 
 ```powershell
