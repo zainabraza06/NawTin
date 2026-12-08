@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-/// Design tokens for the "Midnight Neon Arcade" look. Widgets never hard-code
+/// Design tokens: a flat, calm dark theme. Widgets never hard-code
 /// colours, radii, spacing, durations or curves: they read them from here via
 /// `context.tokens`.
 @immutable
@@ -24,8 +24,8 @@ class NawTinTokens extends ThemeExtension<NawTinTokens> {
     required this.textMuted,
     required this.ink,
     this.radiusS = 12,
-    this.radiusM = 20,
-    this.radiusL = 24,
+    this.radiusM = 14,
+    this.radiusL = 16,
     this.space1 = 8,
     this.space2 = 16,
     this.space3 = 24,
@@ -39,24 +39,24 @@ class NawTinTokens extends ThemeExtension<NawTinTokens> {
     this.overshoot = const Cubic(0.22, 1.0, 0.36, 1.18),
   });
 
-  /// The one and only theme: dark, glowing, high contrast.
+  /// The one and only theme: flat dark surfaces, one accent, high contrast.
   static const dark = NawTinTokens(
-    bgTop: Color(0xFF070B1F),
-    bgMid: Color(0xFF141A3F),
-    bgBottom: Color(0xFF1E1650),
-    gold: Color(0xFFF5C451),
-    goldGlow: Color(0xFFFFE9A8),
-    coral: Color(0xFFFF4D6D),
-    aqua: Color(0xFF2EE6D6),
-    violet: Color(0xFF8B5CF6),
-    lime: Color(0xFFB6FF3B),
-    amber: Color(0xFFFFB020),
-    danger: Color(0xFFFF3B4E),
-    glassFill: Color(0x1FFFFFFF),
+    bgTop: Color(0xFF12141C),
+    bgMid: Color(0xFF1B1E29),
+    bgBottom: Color(0xFF262A38),
+    gold: Color(0xFFB9A67A),
+    goldGlow: Color(0xFFEBD9A4),
+    coral: Color(0xFFE8606F),
+    aqua: Color(0xFF3FBFB0),
+    violet: Color(0xFF6C72E0),
+    lime: Color(0xFF8FD694),
+    amber: Color(0xFFF0B04A),
+    danger: Color(0xFFEF4D5A),
+    glassFill: Color(0xFF1B1E29),
     glassBorder: Color(0x1FFFFFFF),
-    textPrimary: Color(0xFFF4F6FF),
-    textMuted: Color(0xFFA8B0D6),
-    ink: Color(0xFF0B0F26),
+    textPrimary: Color(0xFFF2F3F7),
+    textMuted: Color(0xFF9BA1B5),
+    ink: Color(0xFF12141C),
   );
 
   // Colours
@@ -70,7 +70,7 @@ class NawTinTokens extends ThemeExtension<NawTinTokens> {
   /// Dark ink used for symbols drawn on top of bright tokens.
   final Color ink;
 
-  // Radii (20-24 for surfaces, 12 for small chips)
+  // Radii (14-16 for surfaces, 12 for small chips)
   final double radiusS, radiusM, radiusL;
 
   // 8pt spacing grid
@@ -86,12 +86,13 @@ class NawTinTokens extends ThemeExtension<NawTinTokens> {
   // Typography. Scale: 40 / 28 / 20 / 16 / 13, with one strong jump between
   // call banners (display) and everything else.
 
-  /// Bungee: wordmark and call banners. Uppercase, wide tracking.
-  TextStyle display(double size, {Color? color}) => GoogleFonts.bungee(
+  /// Sora bold: wordmark and call banners.
+  TextStyle display(double size, {Color? color}) => GoogleFonts.sora(
         fontSize: size,
-        letterSpacing: size * 0.06,
+        fontWeight: FontWeight.w700,
+        letterSpacing: size * 0.04,
         color: color ?? textPrimary,
-        height: 1.05,
+        height: 1.1,
       );
 
   /// Sora 600-700: headings and buttons.

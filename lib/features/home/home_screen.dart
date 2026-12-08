@@ -9,7 +9,6 @@ import '../../widgets/naw_button.dart';
 import '../../widgets/wordmark.dart';
 import '../online/widgets/rejoin_card.dart';
 import '../setup/game_setup.dart';
-import 'floating_tokens.dart';
 import 'settings_sheet.dart';
 import 'stats_sheet.dart';
 
@@ -30,11 +29,7 @@ class HomeScreen extends ConsumerWidget {
     return Scaffold(
       body: AuroraBackground(
         prefs: prefs,
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            FloatingTokens(prefs: prefs),
-            SafeArea(
+        child: SafeArea(
               child: Center(
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 460),
@@ -108,8 +103,6 @@ class HomeScreen extends ConsumerWidget {
                 ),
               ),
             ),
-          ],
-        ),
       ),
     );
   }

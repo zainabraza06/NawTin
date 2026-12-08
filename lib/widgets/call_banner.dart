@@ -1,10 +1,7 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 
 import '../core/engine/engine.dart';
 import '../theme/tokens.dart';
-import 'glow_text.dart';
 
 /// One announcement to show: a call plus its copy.
 @immutable
@@ -129,63 +126,42 @@ class _Banner extends StatelessWidget {
     final call = item.call;
     final big = call == Call.treghi;
 
-    final colors = switch (call) {
-      Call.phutas => [tk.lime, tk.goldGlow],
-      Call.machyas => [tk.goldGlow, tk.gold, tk.coral],
-      Call.begi => [tk.aqua, tk.violet, tk.coral],
-      Call.treghi => [tk.goldGlow, tk.coral, tk.violet, tk.aqua],
-    };
-    final glow = switch (call) {
+    final color = switch (call) {
       Call.phutas => tk.lime,
-      Call.machyas => tk.gold,
-      Call.begi => tk.violet,
+      Call.machyas => tk.goldGlow,
+      Call.begi => tk.aqua,
       Call.treghi => tk.coral,
     };
 
-    final inT = (t / 0.25).clamp(0.0, 1.0);
+    final inT = (t / 0.2).clamp(0.0, 1.0);
     final outT = ((t - 0.8) / 0.2).clamp(0.0, 1.0);
-    final fade = 1 - outT;
-    final slide = call == Call.phutas;
-    final scale = slide ? 1.0 : (0.3 + 0.7 * tk.spring.transform(inT));
-    final dx = slide ? (1 - Curves.easeOutCubic.transform(inT)) * -1.2 : 0.0;
-
-    final fullWidth = call == Call.begi || call == Call.treghi;
-    final size = big ? 52.0 : (fullWidth ? 44.0 : NawTinTokens.scaleXL);
+    final size = big ? 36.0 : NawTinTokens.scaleL + 2;
 
     return Center(
-      child: FractionalTranslation(
-        translation: Offset(dx, 0),
-        child: Opacity(
-          opacity: (fade * inT.clamp(0.0, 1.0)).clamp(0.0, 1.0),
-          child: Transform.scale(
-            scale: scale,
-            child: Stack(
-              alignment: Alignment.center,
+      child: Opacity(
+        opacity: ((1 - outT) * inT).clamp(0.0, 1.0),
+        child: Transform.scale(
+          scale: 0.9 + 0.1 * Curves.easeOutCubic.transform(inT),
+          child: Container(
+            margin: const EdgeInsets.symmetric(horizontal: 24),
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+            decoration: BoxDecoration(
+              color: tk.bgMid.withValues(alpha: 0.96),
+              borderRadius: BorderRadius.circular(tk.radiusL),
+              border: Border.all(color: color, width: 1.5),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
               children: [
-                if (fullWidth) _EnergyBand(color: glow, t: t, strong: big),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: GlowText(
-                          item.label,
-                          style: tk.display(size),
-                          colors: colors,
-                          glow: glow,
-                          glowBlur: big ? 30 : 20,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        item.subtitle,
-                        textAlign: TextAlign.center,
-                        style: tk.body(NawTinTokens.scaleXS, color: tk.textPrimary),
-                      ),
-                    ],
-                  ),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(item.label, style: tk.display(size, color: color)),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  item.subtitle,
+                  textAlign: TextAlign.center,
+                  style: tk.body(NawTinTokens.scaleXS, color: tk.textPrimary),
                 ),
               ],
             ),
@@ -194,67 +170,4 @@ class _Banner extends StatelessWidget {
       ),
     );
   }
-}
-
-/// A full-width glowing strip with light running along it (BEGI / TREGHI).
-class _EnergyBand extends StatelessWidget {
-  const _EnergyBand({required this.color, required this.t, required this.strong});
-  final Color color;
-  final double t;
-  final bool strong;
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: MediaQuery.sizeOf(context).width,
-      height: strong ? 150 : 120,
-      child: CustomPaint(painter: _BandPainter(color, t, strong)),
-    );
-  }
-}
-
-class _BandPainter extends CustomPainter {
-  _BandPainter(this.color, this.t, this.strong);
-  final Color color;
-  final double t;
-  final bool strong;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final rect = Offset.zero & size;
-    canvas.drawRect(
-      rect,
-      Paint()
-        ..shader = LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [
-            color.withValues(alpha: 0),
-            color.withValues(alpha: strong ? 0.5 : 0.35),
-            color.withValues(alpha: 0),
-          ],
-        ).createShader(rect),
-    );
-    final y = size.height / 2;
-    for (var i = 0; i < (strong ? 3 : 2); i++) {
-      final x = ((t * 2.5 + i / 3) % 1.0) * size.width;
-      canvas.drawCircle(
-        Offset(x, y + math.sin(t * 10 + i) * 3),
-        22,
-        Paint()
-          ..color = Colors.white.withValues(alpha: 0.7)
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 14),
-      );
-    }
-    canvas.drawLine(
-      Offset(0, y),
-      Offset(size.width, y),
-      Paint()
-        ..strokeWidth = 2
-        ..color = Colors.white.withValues(alpha: 0.5),
-    );
-  }
-
-  @override
-  bool shouldRepaint(_BandPainter old) => old.t != t;
 }

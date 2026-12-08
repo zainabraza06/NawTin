@@ -12,7 +12,7 @@ class TimerRing extends StatefulWidget {
     super.key,
     required this.progress,
     required this.secondsLeft,
-    this.size = 72,
+    this.size = 60,
     this.accent,
   });
 
@@ -101,8 +101,7 @@ class _RingPainter extends CustomPainter {
         ..style = PaintingStyle.stroke
         ..strokeCap = StrokeCap.round
         ..strokeWidth = stroke
-        ..color = color
-        ..maskFilter = MaskFilter.blur(BlurStyle.solid, stroke * (0.4 + 0.5 * pulse)),
+        ..color = color,
     );
   }
 

@@ -195,7 +195,6 @@ class _LessonCard extends StatelessWidget {
               lesson.tag,
               style: tk.display(NawTinTokens.scaleL),
               colors: lesson.colors,
-              glow: lesson.colors.last,
             ),
           ),
           SizedBox(height: tk.space2),

@@ -28,7 +28,7 @@ Future<void> main() async {
   }
   LicenseRegistry.addLicense(() async* {
     yield const LicenseEntryWithLineBreaks(
-      ['Bungee', 'Sora', 'Inter', 'Space Grotesk'],
+      ['Sora', 'Inter', 'Space Grotesk'],
       'These fonts are licensed under the SIL Open Font License, Version 1.1. '
       'See https://openfontlicense.org',
     );

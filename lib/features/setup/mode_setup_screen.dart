@@ -222,7 +222,7 @@ class _Stat extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: tk.body(NawTinTokens.scaleXS)),
-                Text(value, maxLines: 1, overflow: TextOverflow.ellipsis, style: tk.digits(NawTinTokens.scaleS)),
+                Text(value, maxLines: 2, overflow: TextOverflow.ellipsis, style: tk.digits(NawTinTokens.scaleS)),
               ],
             ),
           ),

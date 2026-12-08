@@ -257,12 +257,12 @@ class _OnlineGameViewState extends ConsumerState<OnlineGameView> {
     if (g.isOver) return 'Game over';
     final opp = s.opponent?.name ?? 'Your opponent';
     if (!s.myTurn) return 'Waiting for $opp...';
-    if (g.pendingStep != null) return 'Machyas! Tap a glowing opponent token to eat it.';
+    if (g.pendingStep != null) return 'Machyas! Tap a highlighted opponent token to eat it.';
     if (st.handOf(st.turn) > 0) {
       final two = st.placesLeft > 1 ? ' You place two tokens this turn.' : '';
       return 'Your turn: place a token on any point.$two';
     }
-    return _selected == null ? 'Your turn: tap one of your tokens to move it.' : 'Tap a glowing point to slide there.';
+    return _selected == null ? 'Your turn: tap one of your tokens to move it.' : 'Tap a highlighted point to slide there.';
   }
 
   // ---------------------------------------------------------------- build
@@ -629,7 +629,6 @@ class _GameOverPanel extends ConsumerWidget {
                             title,
                             style: tk.display(NawTinTokens.scaleL + 6),
                             colors: [tk.goldGlow, color],
-                            glow: color,
                           ),
                         ),
                       ),

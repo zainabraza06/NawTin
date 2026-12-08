@@ -57,13 +57,13 @@ class _SettingsSheet extends ConsumerWidget {
                 ),
                 _Toggle(
                   title: 'Reduce motion',
-                  subtitle: 'Calmer animations, no board tilt or shake',
+                  subtitle: 'Calmer animations and a shorter intro',
                   value: s.reduceMotion,
                   onChanged: c.setReduceMotion,
                 ),
                 _Toggle(
                   title: 'Low-power mode',
-                  subtitle: 'Fewer particles and background effects',
+                  subtitle: 'Fewer particles, for older phones',
                   value: s.lowPower,
                   onChanged: c.setLowPower,
                 ),

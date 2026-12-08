@@ -5,7 +5,7 @@ import 'glass_panel.dart';
 import 'token_painter.dart';
 
 /// A player's card: avatar token, name, tokens left to place and the tokens
-/// they have eaten. The active card glows and lifts; the other dims.
+/// they have eaten. The active card is outlined; the other dims.
 class PlayerCard extends StatelessWidget {
   const PlayerCard({
     super.key,
@@ -35,47 +35,28 @@ class PlayerCard extends StatelessWidget {
       label: '$name, ${active ? "your turn" : "waiting"}, $status, $eaten tokens eaten',
       child: AnimatedOpacity(
         duration: tk.medium,
-        opacity: active ? 1 : 0.55,
-        child: AnimatedSlide(
-          duration: tk.medium,
-          curve: tk.emphasized,
-          offset: active ? const Offset(0, -0.04) : Offset.zero,
-          child: AnimatedScale(
-            duration: tk.medium,
-            curve: tk.emphasized,
-            scale: active ? 1.02 : 1,
-            child: GlassPanel(
-              glow: active ? color : null,
-              radius: tk.radiusM,
-              padding: EdgeInsets.symmetric(horizontal: tk.space2, vertical: tk.space1 + 4),
-              child: Row(
-                children: [
-                  Container(
-                    width: 48,
-                    height: 48,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: color.withValues(alpha: 0.14),
-                      border: Border.all(color: color.withValues(alpha: 0.5)),
-                    ),
-                    child: Center(child: TokenIcon(seat: seat, size: 40)),
-                  ),
-                  SizedBox(width: tk.space2 - 4),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: tk.heading(NawTinTokens.scaleS)),
-                        const SizedBox(height: 2),
-                        Text(status, style: tk.body(NawTinTokens.scaleXS)),
-                      ],
-                    ),
-                  ),
-                  _EatenRow(eaten: eaten, victimSeat: 1 - seat),
-                ],
+        opacity: active ? 1 : 0.6,
+        child: GlassPanel(
+          glow: active ? color : null,
+          radius: tk.radiusM,
+          padding: EdgeInsets.symmetric(horizontal: tk.space2, vertical: tk.space1 + 4),
+          child: Row(
+            children: [
+              TokenIcon(seat: seat, size: 36),
+              SizedBox(width: tk.space2 - 4),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: tk.heading(NawTinTokens.scaleS)),
+                    const SizedBox(height: 2),
+                    Text(status, style: tk.body(NawTinTokens.scaleXS)),
+                  ],
+                ),
               ),
-            ),
+              _EatenRow(eaten: eaten, victimSeat: 1 - seat),
+            ],
           ),
         ),
       ),
@@ -101,7 +82,7 @@ class _EatenRow extends StatelessWidget {
         for (var i = 0; i < eaten && i < shown; i++)
           Align(
             widthFactor: 0.6,
-            child: TokenIcon(seat: victimSeat, size: 22, glow: 0.2),
+            child: TokenIcon(seat: victimSeat, size: 22),
           ),
         if (eaten > shown)
           Padding(

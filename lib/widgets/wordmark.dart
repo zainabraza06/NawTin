@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../theme/tokens.dart';
-import 'glow_text.dart';
 import 'token_painter.dart';
 
-/// "NAW [mark] TIN": display font, gold-to-coral gradient with a soft glow.
-/// Between the words sits the logo mark, a coral-aqua-coral line of three.
+/// "NAW [mark] TIN": plain bold type with the logo mark, a line of three.
 class Wordmark extends StatelessWidget {
   const Wordmark({super.key, this.size = 40});
 
@@ -14,13 +12,7 @@ class Wordmark extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tk = context.tokens;
-    Widget word(String t) => GlowText(
-          t,
-          style: tk.display(size),
-          colors: [tk.goldGlow, tk.gold, tk.coral],
-          glow: tk.coral,
-          glowBlur: size * 0.45,
-        );
+    Widget word(String t) => Text(t, style: tk.display(size));
     return Semantics(
       label: 'Naw Tin',
       excludeSemantics: true,
@@ -73,7 +65,7 @@ class _LogoMarkPainter extends CustomPainter {
     canvas.drawLine(Offset(r * 0.2, y), Offset(size.width - r * 0.2, y), line);
     for (var i = 0; i < 3; i++) {
       final x = r + i * (size.width - 2 * r) / 2;
-      paintToken(canvas, Offset(x, y), r, seat: i == 1 ? 1 : 0, tk: tk, glow: 0.7, symbol: false);
+      paintToken(canvas, Offset(x, y), r, seat: i == 1 ? 1 : 0, tk: tk, symbol: false);
     }
   }
 

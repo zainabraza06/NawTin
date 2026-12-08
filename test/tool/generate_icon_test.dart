@@ -64,7 +64,7 @@ void paintIcon(Canvas canvas, double size, {required bool background, double sca
   canvas.drawPath(path, line);
 
   // one glowing token on the top-left corner of the outer square
-  paintToken(canvas, at(0, 0), size * 0.095, seat: 0, tk: tk, glow: 1.4, symbol: false);
+  paintToken(canvas, at(0, 0), size * 0.095, seat: 0, tk: tk, symbol: false);
 }
 
 Future<void> savePng(WidgetTester t, String path, int px, {required bool background, double scale = 1.0}) async {

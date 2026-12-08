@@ -39,7 +39,7 @@ String errorText(OnlineError e) {
     case ErrorCodes.illegalCapture:
     case ErrorCodes.capturePending:
     case ErrorCodes.noCapturePending:
-      return 'Pick one of the glowing tokens to eat.';
+      return 'Pick one of the highlighted tokens to eat.';
     case ErrorCodes.notHost:
       return 'Only the host can start the game.';
     case ErrorCodes.notReady:

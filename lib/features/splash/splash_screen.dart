@@ -11,7 +11,7 @@ import '../../widgets/token_painter.dart';
 import '../../widgets/wordmark.dart';
 import '../../app_router.dart';
 
-/// Splash: the board lines draw themselves in gold, three tokens drop onto a
+/// Splash: the board lines draw themselves, three tokens drop onto a
 /// line, then the wordmark and tagline fade in. Tap to skip.
 class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});
@@ -31,7 +31,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
     final reduce = ref.read(settingsProvider).reduceMotion;
     _c = AnimationController(
       vsync: this,
-      duration: Duration(milliseconds: reduce ? 900 : 3600),
+      duration: Duration(milliseconds: reduce ? 600 : 1800),
     )
       ..addStatusListener((s) {
         if (s == AnimationStatus.completed) _leave();
@@ -132,15 +132,6 @@ class _SplashBoardPainter extends CustomPainter {
       if (k <= 0) continue;
       final pts = Board.lines[l];
       final a = pos(pts.first), b = Offset.lerp(a, pos(pts.last), k)!;
-      canvas.drawLine(
-        a,
-        b,
-        Paint()
-          ..strokeWidth = u * 0.2
-          ..strokeCap = StrokeCap.round
-          ..color = tk.gold.withValues(alpha: 0.18)
-          ..maskFilter = MaskFilter.blur(BlurStyle.normal, u * 0.15),
-      );
       canvas.drawLine(
         a,
         b,

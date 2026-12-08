@@ -67,19 +67,8 @@ class _NawButtonState extends State<NawButton> {
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(tk.radiusL),
-                gradient: primary
-                    ? LinearGradient(colors: [tk.violet, Color.lerp(tk.violet, tk.coral, 0.45)!])
-                    : null,
-                color: primary ? null : Colors.white.withValues(alpha: ghost ? 0.0 : 0.08),
-                border: Border.all(
-                  color: primary
-                      ? Colors.white.withValues(alpha: 0.28)
-                      : tk.glassBorder.withValues(alpha: ghost ? 0.1 : 0.22),
-                ),
-                boxShadow: [
-                  if (primary && enabled)
-                    BoxShadow(color: tk.violet.withValues(alpha: 0.5), blurRadius: 22, offset: const Offset(0, 6)),
-                ],
+                color: primary ? tk.violet : (ghost ? Colors.transparent : tk.bgMid),
+                border: Border.all(color: primary ? tk.violet : tk.glassBorder),
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,

@@ -111,8 +111,7 @@ class BoardPainter extends CustomPainter {
         ..style = PaintingStyle.stroke
         ..strokeCap = StrokeCap.round
         ..strokeWidth = _u * 0.12
-        ..color = tk.goldGlow.withValues(alpha: 0.35 + 0.15 * math.sin(pulse * math.pi * 2))
-        ..maskFilter = MaskFilter.blur(BlurStyle.normal, _u * 0.1);
+        ..color = tk.goldGlow.withValues(alpha: 0.35 + 0.15 * math.sin(pulse * math.pi * 2));
       for (final l in Board.linesOfPoint[sel]) {
         canvas.drawPath(_linePath(l), paint);
       }
@@ -126,10 +125,10 @@ class BoardPainter extends CustomPainter {
     final placement = selected == null;
     for (var p = 0; p < Board.pointCount; p++) {
       final c = _pos(p);
-      if (targets & bit(p) != 0) {
-        // valid target: a ring that blooms outward. Placement targets are
-        // everywhere, so they stay subtle.
-        final a = placement ? 0.28 : 0.85;
+      // valid slide target. While placing, every empty point is valid, so
+      // nothing extra is drawn.
+      if (!placement && targets & bit(p) != 0) {
+        const a = 0.85;
         final rr = _u * (0.17 + 0.09 * wave);
         canvas.drawCircle(
           c,
@@ -137,13 +136,9 @@ class BoardPainter extends CustomPainter {
           Paint()
             ..style = PaintingStyle.stroke
             ..strokeWidth = _u * 0.045
-            ..color = tk.goldGlow.withValues(alpha: a * (0.55 + 0.45 * wave))
-            ..maskFilter = MaskFilter.blur(BlurStyle.normal, _u * 0.02),
+            ..color = tk.goldGlow.withValues(alpha: a * (0.55 + 0.45 * wave)),
         );
-        if (!placement) {
-          canvas.drawCircle(c, _u * 0.06,
-              Paint()..color = tk.goldGlow.withValues(alpha: 0.6 + 0.4 * wave));
-        }
+        canvas.drawCircle(c, _u * 0.06, Paint()..color = tk.goldGlow.withValues(alpha: 0.6 + 0.4 * wave));
       }
     }
   }
@@ -173,8 +168,7 @@ class BoardPainter extends CustomPainter {
           canvas.drawOval(
             Rect.fromCenter(center: center + Offset(0, _r * 0.95), width: _r * 1.6, height: _r * 0.5),
             Paint()
-              ..color = Colors.black.withValues(alpha: 0.4)
-              ..maskFilter = MaskFilter.blur(BlurStyle.normal, _r * 0.3),
+              ..color = Colors.black.withValues(alpha: 0.4),
           );
           center = center.translate(0, -_r * 0.32);
           scale = 1.14 + 0.03 * math.sin(pulse * math.pi * 2);
@@ -227,8 +221,7 @@ class BoardPainter extends CustomPainter {
     final ring = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = _u * 0.06
-      ..color = tk.lime.withValues(alpha: 0.6 + 0.4 * wave)
-      ..maskFilter = MaskFilter.blur(BlurStyle.normal, _u * 0.03);
+      ..color = tk.lime.withValues(alpha: 0.6 + 0.4 * wave);
     canvas.drawCircle(to, _u * (0.3 + 0.1 * wave), ring);
     canvas.drawCircle(to, _u * 0.07, Paint()..color = tk.lime);
 
@@ -308,21 +301,7 @@ class BoardPainter extends CustomPainter {
     }
 
     final from = _pos(m.from);
-    final e = tk.overshoot.transform(s);
-    final c = Offset.lerp(from, to, e)!;
-    if (!prefs.lowPower) {
-      for (var i = 6; i >= 1; i--) {
-        final te = tk.overshoot.transform((s - i * 0.045).clamp(0.0, 1.0));
-        final tp = Offset.lerp(from, to, te)!;
-        canvas.drawCircle(
-          tp,
-          _r * (1 - i * 0.11),
-          Paint()
-            ..color = tk.seatColor(seat).withValues(alpha: 0.32 * (1 - i / 7))
-            ..maskFilter = MaskFilter.blur(BlurStyle.normal, _r * 0.25),
-        );
-      }
-    }
+    final c = Offset.lerp(from, to, tk.emphasized.transform(s))!;
     paintToken(canvas, c, _r, seat: seat, tk: tk);
     if (s >= 1) {
       final k = ((fxSeconds - f.moveEnd) / 0.3).clamp(0.0, 1.0);
@@ -354,8 +333,7 @@ class BoardPainter extends CustomPainter {
           ..style = PaintingStyle.stroke
           ..strokeCap = StrokeCap.round
           ..strokeWidth = _u * 0.22
-          ..color = tk.goldGlow.withValues(alpha: 0.75 * env)
-          ..maskFilter = MaskFilter.blur(BlurStyle.normal, _u * 0.14),
+          ..color = tk.goldGlow.withValues(alpha: 0.75 * env),
       );
       canvas.drawPath(
         path,
@@ -379,13 +357,13 @@ class BoardPainter extends CustomPainter {
     final c = _pos(cap);
     if (fxSeconds < f.shatterStart) {
       final wob = math.sin(fxSeconds * 60) * _r * 0.05;
-      paintToken(canvas, c.translate(wob, 0), _r, seat: seat, tk: tk, glow: 1.4);
+      paintToken(canvas, c.translate(wob, 0), _r, seat: seat, tk: tk);
       return;
     }
     final k = ((fxSeconds - f.shatterStart) / f.shatterDur).clamp(0.0, 1.0);
     if (k >= 1) return;
     final rnd = math.Random(cap * 31 + 7);
-    final n = prefs.lowPower ? 7 : 22;
+    final n = prefs.lowPower ? 6 : 12;
     final color = tk.seatColor(seat);
     // shockwave
     canvas.drawCircle(
@@ -431,8 +409,7 @@ class BoardPainter extends CustomPainter {
           ..style = PaintingStyle.stroke
           ..strokeCap = StrokeCap.round
           ..strokeWidth = _u * (treghi ? 0.26 : 0.2)
-          ..color = color.withValues(alpha: 0.6 * env)
-          ..maskFilter = MaskFilter.blur(BlurStyle.normal, _u * 0.16),
+          ..color = color.withValues(alpha: 0.6 * env),
       );
       final pts = Board.lines[l];
       final a = _pos(pts.first), b = _pos(pts.last);
@@ -466,8 +443,7 @@ class BoardPainter extends CustomPainter {
           ..style = PaintingStyle.stroke
           ..strokeCap = StrokeCap.round
           ..strokeWidth = _u * 0.2
-          ..color = tk.lime.withValues(alpha: 0.7 * env)
-          ..maskFilter = MaskFilter.blur(BlurStyle.normal, _u * 0.14),
+          ..color = tk.lime.withValues(alpha: 0.7 * env),
       );
       final pts = Board.lines[l];
       final s = (t * 2.4) % 1.0;
@@ -480,8 +456,7 @@ class BoardPainter extends CustomPainter {
       c,
       radius,
       Paint()
-        ..color = color.withValues(alpha: 0.7 * alpha)
-        ..maskFilter = MaskFilter.blur(BlurStyle.normal, radius * 0.6),
+        ..color = color.withValues(alpha: 0.7 * alpha),
     );
     canvas.drawCircle(c, radius * 0.28, Paint()..color = Colors.white.withValues(alpha: alpha));
   }
@@ -491,10 +466,8 @@ class BoardPainter extends CustomPainter {
 }
 
 
-/// The part of the board that never changes between frames: the gold lines with
-/// their glow and the hollow rings at the 24 points. It lives in its own
-/// RepaintBoundary, so the expensive blurred glow is rasterised once instead of
-/// every frame.
+/// The part of the board that never changes between frames: the lines and the
+/// 24 points. It lives in its own RepaintBoundary.
 class BoardBasePainter extends CustomPainter {
   const BoardBasePainter(this.tk);
 
@@ -511,31 +484,18 @@ class BoardBasePainter extends CustomPainter {
       return Offset(m + g[0] * u, m + g[1] * u);
     }
 
-    final glow = Paint()
+    final line = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = u * 0.2
+      ..strokeWidth = math.max(1.5, u * 0.045)
       ..strokeCap = StrokeCap.round
-      ..color = tk.gold.withValues(alpha: 0.16)
-      ..maskFilter = MaskFilter.blur(BlurStyle.normal, u * 0.16);
-    final core = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = math.max(2, u * 0.05)
-      ..strokeCap = StrokeCap.round
-      ..color = tk.gold;
+      ..color = tk.gold.withValues(alpha: 0.6);
     for (var l = 0; l < Board.lineCount; l++) {
       final pts = Board.lines[l];
-      final path = Path()
-        ..moveTo(pos(pts.first).dx, pos(pts.first).dy)
-        ..lineTo(pos(pts.last).dx, pos(pts.last).dy);
-      canvas.drawPath(path, glow);
-      canvas.drawPath(path, core);
+      canvas.drawLine(pos(pts.first), pos(pts.last), line);
     }
-    final ring = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = math.max(1.5, u * 0.035)
-      ..color = tk.gold.withValues(alpha: 0.9);
+    final dot = Paint()..color = tk.gold;
     for (var p = 0; p < Board.pointCount; p++) {
-      canvas.drawCircle(pos(p), u * 0.11, ring);
+      canvas.drawCircle(pos(p), u * 0.085, dot);
     }
   }
 

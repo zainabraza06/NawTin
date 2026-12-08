@@ -180,9 +180,6 @@ class _Dots extends StatelessWidget {
               color: i < done
                   ? tk.lime
                   : (i + 1 == current ? tk.violet : Colors.white.withValues(alpha: 0.18)),
-              boxShadow: [
-                if (i < done) BoxShadow(color: tk.lime.withValues(alpha: 0.5), blurRadius: 10),
-              ],
             ),
           ),
       ],

@@ -115,9 +115,6 @@ class EmoteBubble extends StatelessWidget {
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(tk.radiusL),
           color: color.withValues(alpha: 0.92),
-          boxShadow: [
-            BoxShadow(color: color.withValues(alpha: 0.5), blurRadius: 18),
-          ],
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,

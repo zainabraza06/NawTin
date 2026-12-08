@@ -43,22 +43,8 @@ class GameScreen extends ConsumerStatefulWidget {
 
 class _GameScreenState extends ConsumerState<GameScreen>
     with TickerProviderStateMixin, WidgetsBindingObserver {
-  // 1 = board tilted ~8 degrees in perspective, 0 = flat (while interacting)
-  late final AnimationController _tilt = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 380),
-    value: (widget.prefsOverride?.reduceMotion ?? false) ? 0 : 1,
-  );
-  late final AnimationController _shake =
-      AnimationController(vsync: this, duration: const Duration(milliseconds: 520));
-  late final AnimationController _flash =
-      AnimationController(vsync: this, duration: const Duration(milliseconds: 900));
-  late final AnimationController _swipe =
-      AnimationController(vsync: this, duration: const Duration(milliseconds: 650));
-
   MotionPrefs get prefs => widget.prefsOverride ?? ref.read(settingsProvider).motion;
 
-  Timer? _retilt;
   final List<Timer> _later = [];
 
   void _sfx(Sfx s) => ref.read(soundServiceProvider).play(s);
@@ -78,7 +64,6 @@ class _GameScreenState extends ConsumerState<GameScreen>
   }
   List<BannerItem> _banners = const [];
   int _bannerSerial = 0;
-  Color _flashColor = Colors.white;
 
   @override
   void initState() {
@@ -97,28 +82,13 @@ class _GameScreenState extends ConsumerState<GameScreen>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    _retilt?.cancel();
     for (final t in _later) {
       t.cancel();
     }
-    _tilt.dispose();
-    _shake.dispose();
-    _flash.dispose();
-    _swipe.dispose();
     super.dispose();
   }
 
-  void _flatten() {
-    if (prefs.reduceMotion) return;
-    _tilt.reverse();
-    _retilt?.cancel();
-    _retilt = Timer(const Duration(milliseconds: 2600), () {
-      if (mounted) _tilt.forward();
-    });
-  }
-
   void _onState(GameUiState? prev, GameUiState next) {
-    final tk = context.tokens;
     if (prev == null) return;
 
     if (next.fxSerial != prev.fxSerial && next.lastResult != null) {
@@ -137,11 +107,8 @@ class _GameScreenState extends ConsumerState<GameScreen>
       if (announced != null) {
         _sfxAt(tl.waveStart + 0.25, announced.call == Call.treghi ? Sfx.treghi : Sfx.begi);
       }
-      final swing = r.announcedSwing;
-      if (swing != null && !prefs.reduceMotion) {
-        _flashColor = swing.call == Call.treghi ? tk.goldGlow : tk.violet;
-        _flash.forward(from: 0);
-        swing.call == Call.treghi ? Haptics.heavy() : Haptics.medium();
+      if (announced != null) {
+        announced.call == Call.treghi ? Haptics.heavy() : Haptics.medium();
       }
     }
     if (next.phutasSerial != prev.phutasSerial) {
@@ -151,9 +118,6 @@ class _GameScreenState extends ConsumerState<GameScreen>
         _bannerSerial++;
       });
       Haptics.tick();
-    }
-    if (next.game.turn != prev.game.turn && !prefs.reduceMotion) {
-      _swipe.forward(from: 0);
     }
     if (next.timeoutSerial != prev.timeoutSerial) _announceTimeout(next);
     if (next.hintText != null && next.hintText != prev.hintText) _say(next.hintText!);
@@ -225,7 +189,6 @@ class _GameScreenState extends ConsumerState<GameScreen>
   void _onImpact(MoveResult r) {
     _sfx(Sfx.machyas);
     Haptics.heavy();
-    if (!prefs.reduceMotion) _shake.forward(from: 0);
   }
 
   void _goHome() =>
@@ -296,17 +259,7 @@ class _GameScreenState extends ConsumerState<GameScreen>
     return Scaffold(
       body: AuroraBackground(
         prefs: prefs,
-        child: AnimatedBuilder(
-          animation: _shake,
-          builder: (context, child) {
-            final v = _shake.value;
-            final amp = prefs.reduceMotion ? 0.0 : 9.0 * (1 - v);
-            return Transform.translate(
-              offset: Offset(math.sin(v * 46) * amp, math.cos(v * 39) * amp * 0.7),
-              child: child,
-            );
-          },
-          child: Stack(
+        child: Stack(
             fit: StackFit.expand,
             children: [
               SafeArea(
@@ -323,7 +276,7 @@ class _GameScreenState extends ConsumerState<GameScreen>
                               SizedBox(height: h * 0.14, child: _TopZone(ui: ui, onPause: _pressPause, seat: 1 - _bottomSeat(ref.watch(setupProvider)))),
                               SizedBox(
                                 height: h * 0.58,
-                                child: _BoardZone(ui: ui, ctl: ctl, tilt: _tilt, onTouch: _flatten, onImpact: _onImpact, prefs: prefs),
+                                child: _BoardZone(ui: ui, ctl: ctl, onImpact: _onImpact, prefs: prefs),
                               ),
                               SizedBox(height: h * 0.28, child: _BottomZone(
                                   ui: ui,
@@ -342,24 +295,6 @@ class _GameScreenState extends ConsumerState<GameScreen>
                 ),
               ),
               CallBannerOverlay(items: _banners, serial: _bannerSerial),
-              // stronger screen pulse for begi / treghi
-              IgnorePointer(
-                child: AnimatedBuilder(
-                  animation: _flash,
-                  builder: (context, _) => ColoredBox(
-                    color: _flashColor.withValues(alpha: 0.28 * math.sin(_flash.value * math.pi)),
-                  ),
-                ),
-              ),
-              // soft swipe of light between the two player cards
-              IgnorePointer(
-                child: AnimatedBuilder(
-                  animation: _swipe,
-                  builder: (context, _) => CustomPaint(
-                    painter: _SwipePainter(_swipe.value, ui.game.turn == 0, tk.textPrimary),
-                  ),
-                ),
-              ),
               if (ui.paused)
                 PausedOverlay(
                   pausesLeft: GameController.maxPauses - ui.pausesUsed,
@@ -381,42 +316,9 @@ class _GameScreenState extends ConsumerState<GameScreen>
                 ),
             ],
           ),
-        ),
       ),
     );
   }
-}
-
-class _SwipePainter extends CustomPainter {
-  _SwipePainter(this.t, this.downward, this.color);
-  final double t;
-  final bool downward;
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (t <= 0 || t >= 1) return;
-    final k = Curves.easeInOut.transform(t);
-    final y = (downward ? k : 1 - k) * size.height;
-    final band = size.height * 0.12;
-    final rect = Rect.fromLTWH(0, y - band / 2, size.width, band);
-    canvas.drawRect(
-      rect,
-      Paint()
-        ..shader = LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [
-            color.withValues(alpha: 0),
-            color.withValues(alpha: 0.13 * math.sin(t * math.pi)),
-            color.withValues(alpha: 0),
-          ],
-        ).createShader(rect),
-    );
-  }
-
-  @override
-  bool shouldRepaint(_SwipePainter old) => old.t != t;
 }
 
 /// Seat shown at the bottom of the screen: the human (vs AI) or seat 0.
@@ -503,16 +405,12 @@ class _BoardZone extends StatelessWidget {
   const _BoardZone({
     required this.ui,
     required this.ctl,
-    required this.tilt,
-    required this.onTouch,
     required this.onImpact,
     required this.prefs,
   });
 
   final GameUiState ui;
   final GameController ctl;
-  final Animation<double> tilt;
-  final VoidCallback onTouch;
   final ValueChanged<MoveResult> onImpact;
   final MotionPrefs prefs;
 
@@ -523,7 +421,7 @@ class _BoardZone extends StatelessWidget {
       case GameStatus.gameOver:
         return 'Game over';
       case GameStatus.capturePick:
-        return 'Machyas! Tap a glowing opponent token to eat it.';
+        return 'Machyas! Tap a highlighted opponent token to eat it.';
       case GameStatus.aiThinking:
         return '$name is thinking...';
       case GameStatus.autoPlaying:
@@ -536,7 +434,7 @@ class _BoardZone extends StatelessWidget {
         }
         return ui.selected == null
             ? '$name: tap one of your tokens to move it.'
-            : '$name: tap a glowing point to slide there.';
+            : '$name: tap a highlighted point to slide there.';
     }
   }
 
@@ -591,16 +489,7 @@ class _BoardZone extends StatelessWidget {
             builder: (context, box) {
               final side = math.min(box.maxWidth, box.maxHeight - 8);
               return Center(
-                child: AnimatedBuilder(
-                  animation: tilt,
-                  builder: (context, child) => Transform(
-                    alignment: Alignment.center,
-                    transform: Matrix4.identity()
-                      ..setEntry(3, 2, 0.0012)
-                      ..rotateX(-8 * math.pi / 180 * tilt.value),
-                    child: child,
-                  ),
-                  child: TweenAnimationBuilder<double>(
+                child: TweenAnimationBuilder<double>(
                     tween: Tween(end: ui.isOver ? 1.1 : 1.0),
                     duration: ui.isOver ? const Duration(milliseconds: 2200) : tk.medium,
                     curve: Curves.easeInOutCubic,
@@ -623,8 +512,7 @@ class _BoardZone extends StatelessWidget {
                           phutasSerial: ui.phutasSerial,
                           prefs: prefs,
                           onPointTap: (p) {
-                            onTouch();
-                            ctl.tapPoint(p);
+                                            ctl.tapPoint(p);
                           },
                           onFxDone: ctl.finishAnimation,
                           onImpact: onImpact,
@@ -635,7 +523,6 @@ class _BoardZone extends StatelessWidget {
                       ),
                     ),
                   ),
-                ),
               );
             },
           ),

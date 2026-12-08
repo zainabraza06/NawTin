@@ -98,46 +98,14 @@ class DockPill extends StatefulWidget {
   State<DockPill> createState() => _DockPillState();
 }
 
-class _DockPillState extends State<DockPill> with SingleTickerProviderStateMixin {
-  late final AnimationController _glow = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1100),
-  );
+class _DockPillState extends State<DockPill> {
   bool _down = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _syncGlow();
-  }
-
-  @override
-  void didUpdateWidget(DockPill old) {
-    super.didUpdateWidget(old);
-    _syncGlow();
-  }
-
-  void _syncGlow() {
-    if (widget.enabled && widget.primary) {
-      if (!_glow.isAnimating) _glow.repeat(reverse: true);
-    } else {
-      _glow.stop();
-      _glow.value = 0;
-    }
-  }
-
-  @override
-  void dispose() {
-    _glow.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
     final tk = context.tokens;
     final on = widget.enabled;
-    final base = widget.primary ? tk.lime : tk.violet;
-    final fg = widget.primary ? tk.ink : tk.textPrimary;
+    final fg = widget.primary && on ? tk.ink : tk.textPrimary;
     return Semantics(
       button: true,
       enabled: on,
@@ -154,36 +122,16 @@ class _DockPillState extends State<DockPill> with SingleTickerProviderStateMixin
               }
             : null,
         child: AnimatedScale(
-          scale: _down ? 0.94 : 1,
+          scale: _down ? 0.96 : 1,
           duration: tk.fast,
           curve: tk.emphasized,
-          child: AnimatedBuilder(
-            animation: _glow,
-            builder: (context, child) => Container(
-              constraints: const BoxConstraints(minHeight: 56),
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(tk.radiusL),
-                gradient: on
-                    ? LinearGradient(
-                        colors: widget.primary
-                            ? [tk.lime, Color.lerp(tk.lime, tk.aqua, 0.35)!]
-                            : [base.withValues(alpha: 0.55), base.withValues(alpha: 0.3)],
-                      )
-                    : null,
-                color: on ? null : Colors.white.withValues(alpha: 0.06),
-                border: Border.all(
-                  color: on ? Colors.white.withValues(alpha: 0.25) : tk.glassBorder.withValues(alpha: 0.12),
-                ),
-                boxShadow: [
-                  if (on && widget.primary)
-                    BoxShadow(
-                      color: tk.lime.withValues(alpha: 0.35 + 0.3 * _glow.value),
-                      blurRadius: 16 + 14 * _glow.value,
-                    ),
-                ],
-              ),
-              child: child,
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 56),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(tk.radiusL),
+              color: widget.primary && on ? tk.lime : tk.bgMid,
+              border: Border.all(color: widget.primary && on ? tk.lime : tk.glassBorder),
             ),
             child: widget.primary ? _row(tk, on, fg) : _stack(tk, on, fg),
           ),
@@ -233,7 +181,7 @@ class _DockPillState extends State<DockPill> with SingleTickerProviderStateMixin
             widget.badge!,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: tk.body(NawTinTokens.scaleXS - 2, color: on ? tk.lime : dim),
+            style: tk.body(NawTinTokens.scaleXS - 2, color: on ? tk.textMuted : dim),
           ),
       ],
     );

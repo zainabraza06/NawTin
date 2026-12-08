@@ -73,7 +73,7 @@ class _GameOverOverlayState extends State<GameOverOverlay>
         if (winner != null && !widget.prefs.reduceMotion)
           IgnorePointer(
             child: CustomPaint(
-              painter: _ConfettiPainter(_c, [color, tk.gold, tk.violet, tk.lime], widget.prefs.lowPower ? 30 : 90),
+              painter: _ConfettiPainter(_c, [color, tk.gold, tk.violet, tk.lime], widget.prefs.lowPower ? 20 : 45),
             ),
           ),
         Center(
@@ -92,8 +92,7 @@ class _GameOverOverlayState extends State<GameOverOverlay>
                       child: GlowText(
                         title,
                         style: tk.display(NawTinTokens.scaleL + 6),
-                        colors: [tk.goldGlow, color],
-                        glow: color,
+                        colors: [color],
                       ),
                     ),
                     const SizedBox(height: 8),

@@ -31,14 +31,14 @@ class SlidingSegments extends StatelessWidget {
           height: height,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(tk.radiusM),
-            color: Colors.white.withValues(alpha: 0.06),
-            border: Border.all(color: tk.glassBorder.withValues(alpha: 0.14)),
+            color: tk.bgMid,
+            border: Border.all(color: tk.glassBorder),
           ),
           child: Stack(
             children: [
               AnimatedPositioned(
                 duration: tk.medium,
-                curve: tk.overshoot,
+                curve: tk.emphasized,
                 left: w * selected,
                 top: 4,
                 bottom: 4,
@@ -48,8 +48,7 @@ class SlidingSegments extends StatelessWidget {
                   child: DecoratedBox(
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(tk.radiusM - 4),
-                      gradient: LinearGradient(colors: [color, Color.lerp(color, tk.coral, 0.35)!]),
-                      boxShadow: [BoxShadow(color: color.withValues(alpha: 0.5), blurRadius: 14)],
+                      color: color,
                     ),
                   ),
                 ),

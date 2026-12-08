@@ -199,8 +199,13 @@ void main() {
       await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
       await t.pump(const Duration(milliseconds: 50));
     }
-    ctl4.finishAnimation(c4.read(gameControllerProvider).fxSerial);
-    await t.pump(const Duration(milliseconds: 300));
+    // the bot places two tokens: wait until the turn is back with the player
+    for (var i = 0; i < 100 && !ctl4.canAssist; i++) {
+      ctl4.finishAnimation(c4.read(gameControllerProvider).fxSerial);
+      await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+      await t.pump(const Duration(milliseconds: 50));
+    }
+    expect(ctl4.canAssist, isTrue);
     await t.runAsync(() => ctl4.applyBestMoveHint());
     await _settle(t);
     await _save(t, key, 'screenshot_4_hint.png');

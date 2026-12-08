@@ -191,7 +191,7 @@ class _OnlineDebugScreenState extends ConsumerState<OnlineDebugScreen> with Widg
                 style: style,
               ),
               if (s.game!.pendingStep != null)
-                Text('Machyas! tap a glowing token to eat', style: style.copyWith(color: tk.lime)),
+                Text('Machyas! tap a highlighted token to eat', style: style.copyWith(color: tk.lime)),
               const SizedBox(height: 8),
               Center(
                 child: SizedBox(

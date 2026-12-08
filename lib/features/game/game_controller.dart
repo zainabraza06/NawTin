@@ -594,8 +594,8 @@ class GameController extends Notifier<GameUiState> {
     final how = best == null
         ? ''
         : best.isPlacement
-            ? ' Best move: place on the glowing point.'
-            : ' Best move: slide the marked token to the glowing point.';
+            ? ' Best move: place on the highlighted point.'
+            : ' Best move: slide the marked token to the highlighted point.';
     final eat = best != null && best.hasCapture ? ' Then eat the marked token.' : '';
     state = state.copyWith(hintBusy: false, hintText: '$warning$how$eat', hintMove: best);
     _syncClock();

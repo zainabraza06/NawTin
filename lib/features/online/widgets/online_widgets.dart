@@ -114,9 +114,6 @@ class ConnectionDot extends StatelessWidget {
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               color: c,
-              boxShadow: [
-                BoxShadow(color: c.withValues(alpha: 0.6), blurRadius: 6),
-              ],
             ),
           ),
           if (showLabel) ...[

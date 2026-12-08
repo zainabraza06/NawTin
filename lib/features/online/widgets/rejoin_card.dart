@@ -25,6 +25,7 @@ class PlayOnlineButton extends ConsumerWidget {
           label: 'Play Online',
           caption: 'Private room with a friend',
           icon: Icons.public_rounded,
+          style: NawButtonStyle.secondary,
           onPressed: () => Navigator.of(context).pushNamed(Routes.online),
         ),
         if (conn.phase != ConnPhase.idle)
