@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+import 'package:nawtin/services/ads/ads_provider.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nawtin/services/ads/ads_service.dart';
 import 'package:nawtin/services/ads/mock_ads_service.dart';
@@ -11,6 +13,16 @@ MockAdsService fast({double fill = 1, Set<int>? dismissAt}) => MockAdsService(
     );
 
 void main() {
+  test('Android release builds use real ads unless told otherwise', () {
+    bool real(String mode, bool release, [TargetPlatform p = TargetPlatform.android]) =>
+        usesAdMob(mode: mode, release: release, platform: p);
+    expect(real('', true), isTrue);
+    expect(real('', false), isFalse);
+    expect(real('', true, TargetPlatform.windows), isFalse);
+    expect(real('mock', true), isFalse);
+    expect(real('admob', false), isTrue);
+  });
+
   test('costs match the design: hint 1, best move 2, rewind 3', () {
     expect(AdCosts.hintWarning, 1);
     expect(AdCosts.hintBestMove, 2);

@@ -50,6 +50,11 @@ abstract class AdsService {
   /// Shows one ad; resolves when it is closed.
   Future<AdShowResult> showOne();
 
+  /// Whether the player must be offered a way to change their ad consent.
+  Future<bool> needsPrivacyOptions() async => false;
+
+  Future<void> showPrivacyOptions() async {}
+
   /// How long the chain waits for a still-loading ad before giving up.
   Duration get loadTimeout => const Duration(seconds: 8);
 

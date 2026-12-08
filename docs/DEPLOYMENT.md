@@ -21,7 +21,7 @@ you do, what to check, and links to the detailed page instead of repeating it.
 | Online client, UI, emotes, reports, rejoin, all problem screens | **Deploy the server** (nothing is deployed yet) |
 | Server: rooms, clocks, auth, rate limits, clean shutdown, startup self-check | Run the **two-phone test plan** |
 | Docker image builds and runs; fetches Google's signing keys inside the image | Create the **upload key** and sign a release |
-| Release build safety: no debug console, no fake sign-in, `wss://` only, no ads in online games | Replace the **AdMob test ids**; add an EEA consent flow if you publish there |
+| Release build safety: no debug console, no fake sign-in, `wss://` only, no ads in online games | Put your **AdMob ids** in `release.json` and create the consent message in AdMob |
 | Docs, privacy policy draft, store checklist | Fill the **privacy policy** placeholders and host it; Play Console forms and listing |
 
 ## The order matters
@@ -142,14 +142,13 @@ script and guide always name `nawtin-41c14`; do the same in any command you type
    in. Both it and `*.jks` are git-ignored.
 3. Print the key's fingerprints and add them to the Firebase Android app:
    `keytool -list -v -keystore $env:USERPROFILE\nawtin-upload.jks -alias upload`.
-4. **AdMob:** put your real **app id** in
-   `android/app/src/main/AndroidManifest.xml` (`com.google.android.gms.ads.APPLICATION_ID`)
-   and your real **rewarded ad unit id** in `lib/services/ads/admob_ads_service.dart`
-   (`_androidUnit`). Both are Google *test* ids today. Add your own phone as an
-   AdMob test device and never click your own live ads.
-5. **Consent:** if you publish in the EEA, UK or Switzerland, add Google's User
-   Messaging Platform consent flow before ads load (not built yet) and describe
-   it in the privacy policy.
+4. **AdMob:** put your real **app id** (`ADMOB_APP_ID`) and **rewarded ad unit
+   id** (`ADMOB_REWARDED_ID`) in `release.json`. While they are empty the build
+   shows Google *test* ads. Add your own phone as an AdMob test device and never
+   click your own live ads.
+5. **Consent:** the app asks for consent with Google's User Messaging Platform
+   before loading ads. Create the consent message in AdMob (Privacy & messaging)
+   and describe it in the privacy policy.
 6. **Version:** `pubspec.yaml` `version: 0.1.0+1`. The number after `+` is the
    version code and must go **up with every upload**.
 
@@ -159,8 +158,7 @@ script and guide always name `nawtin-41c14`; do the same in any command you type
 flutter clean
 flutter pub get
 flutter build appbundle --release `
-  --dart-define=ADS=admob `
-  --dart-define=NAWTIN_SERVER=wss://<your-service-host>/ws `
+  --dart-define-from-file=release.json `
   --obfuscate --split-debug-info=build/symbols
 ```
 
@@ -169,8 +167,7 @@ The upload file is `build/app/outputs/bundle/release/app-release.aab`. **Keep
 
 | Flag | Why it is required |
 |---|---|
-| `--dart-define=ADS=admob` | without it the build uses the fake mock ads and every hint looks free |
-| `--dart-define=NAWTIN_SERVER=wss://...` | without it the release app reports online play as unavailable; plain `ws://` is refused by design |
+| `--dart-define-from-file=release.json` | server address and AdMob ids; without a `NAWTIN_SERVER` the app reports online play as unavailable, and plain `ws://` is refused by design |
 | `--obfuscate --split-debug-info` | smaller, harder to read; keep the symbols folder |
 
 For a test on your own phone, build an installable release APK with the same
@@ -248,7 +245,7 @@ Deploys drop live games (rooms are in memory): deploy at a quiet time.
 - Never set `NAWTIN_TEST_AUTH` on a deployed server (it refuses to start, and
   `check.dart` fails if it is on).
 - Never commit `google-services.json`, `key.properties` or a `.jks` file.
-- Never upload an app built without `ADS=admob` and `NAWTIN_SERVER`.
+- Never upload an app built while any value in `release.json` is empty.
 - Never run more than one Cloud Run instance until rooms are stored somewhere
   shared.
 - Never rely on the gcloud default project; always pass `--project`.

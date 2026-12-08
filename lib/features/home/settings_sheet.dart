@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app_router.dart';
+import '../../services/ads/ads_provider.dart';
 import '../../services/settings.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/glass_panel.dart';
@@ -73,6 +74,7 @@ class _SettingsSheet extends ConsumerWidget {
                   value: s.lowPower,
                   onChanged: c.setLowPower,
                 ),
+                const _AdPrivacyTile(),
                 if (kDebugMode)
                   ListTile(
                     contentPadding: EdgeInsets.zero,
@@ -122,6 +124,27 @@ class _SettingsSheet extends ConsumerWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Shown only where consent rules require a way to change the ad choice.
+class _AdPrivacyTile extends ConsumerWidget {
+  const _AdPrivacyTile();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final tk = context.tokens;
+    final ads = ref.watch(adsServiceProvider);
+    return FutureBuilder<bool>(
+      future: ads.needsPrivacyOptions().catchError((_) => false),
+      builder: (context, snap) => snap.data != true
+          ? const SizedBox.shrink()
+          : ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text('Ad privacy choices', style: tk.heading(NawTinTokens.scaleS, weight: FontWeight.w600)),
+              onTap: ads.showPrivacyOptions,
+            ),
     );
   }
 }
